@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <LangVersion>10.0</LangVersion>
+    <AssemblyName>RDP-2FA</AssemblyName>
+    <ApplicationIcon>Assets\rdp2fa.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>RDP2FA</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.ServiceProcess" />
+    <None Remove="Assets\rdp2fa-shield.png" />
+    <Resource Include="Assets\rdp2fa-shield.png" />
+    <Resource Include="Assets\rdp2fa.ico" />
+  </ItemGroup>
+</Project>

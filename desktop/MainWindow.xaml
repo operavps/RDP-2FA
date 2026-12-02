@@ -1,0 +1,365 @@
+<Window x:Class="RDP2FA.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:automation="clr-namespace:System.Windows.Automation;assembly=PresentationCore"
+        Title="RDP-2FA" Icon="pack://application:,,,/RDP-2FA;component/Assets/rdp2fa.ico"
+        Height="702" Width="920" MinHeight="605" MinWidth="760"
+        WindowStartupLocation="CenterScreen" Background="#F3F6FA" Foreground="#1F2937"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <Grid Margin="18">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <Border Grid.Row="0" Background="White" BorderBrush="#D7DEE8" BorderThickness="1" Padding="13" Margin="0,0,0,12">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Image Grid.Column="0" Source="pack://application:,,,/RDP-2FA;component/Assets/rdp2fa-shield.png" Width="34" Height="34" Stretch="Uniform" Margin="0,0,12,0"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Text="RDP-2FA" FontSize="18" FontWeight="SemiBold"/>
+          <TextBlock x:Name="AccountText" Text="Windows account: loading…" Foreground="#58677A" Margin="0,2,0,0"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Ellipse x:Name="StatusIndicator" Width="9" Height="9" Fill="#8A96A5" Margin="0,0,7,0"/>
+            <TextBlock x:Name="StatusText" Text="Checking 2FA status…" VerticalAlignment="Center"/>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <TabControl x:Name="MainTabs" Grid.Row="1" SelectionChanged="MainTabs_SelectionChanged" Padding="9" Background="White">
+
+
+      <TabItem x:Name="AuthenticatorTab" Header="2FA Setup">
+        <Grid>
+          <StackPanel x:Name="SetupBusyPanel" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="18,12,18,0" Visibility="Collapsed" Panel.ZIndex="2">
+            <ProgressBar Width="48" Height="7" IsIndeterminate="True" VerticalAlignment="Center"/>
+            <TextBlock x:Name="SetupBusyText" Foreground="#58677A" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0"/>
+          </StackPanel>
+
+        <ScrollViewer x:Name="RecoveryStepPage" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="15">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+              <TextBlock Text="&#xE83D;" FontFamily="Segoe MDL2 Assets" Foreground="#7B8794" FontSize="18" VerticalAlignment="Center" Margin="0,0,9,0"/>
+              <TextBlock Text="Step 1 of 2: Recovery Configuration" FontSize="22" FontWeight="SemiBold"/>
+            </StackPanel>
+            <TextBlock x:Name="RecoveryStateText" Text="Set three recovery questions before enabling the authenticator." Foreground="#596579" TextWrapping="Wrap" Margin="0,0,0,14"/>
+            <GroupBox x:Name="RecoveryQuestionsGroup" Header="Recovery questions" Padding="12" Visibility="Collapsed">
+              <StackPanel>
+                <TextBlock Text="Choose three different questions and enter answers you can remember. All three answers are required for sign-in recovery." TextWrapping="Wrap" Foreground="#596579" Margin="0,0,0,10"/>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                  <ComboBox x:Name="Question1" Grid.Row="0" Grid.Column="0" Margin="0,3,8,3" DisplayMemberPath="Prompt" SelectionChanged="RecoveryQuestionChanged" automation:AutomationProperties.Name="Recovery question one"/>
+                  <TextBox x:Name="Answer1" Grid.Row="0" Grid.Column="1" Margin="0,3" MaxLength="256" TextChanged="RecoveryInputChanged" automation:AutomationProperties.Name="Recovery answer one"/>
+                  <ComboBox x:Name="Question2" Grid.Row="1" Grid.Column="0" Margin="0,3,8,3" DisplayMemberPath="Prompt" SelectionChanged="RecoveryQuestionChanged" automation:AutomationProperties.Name="Recovery question two"/>
+                  <TextBox x:Name="Answer2" Grid.Row="1" Grid.Column="1" Margin="0,3" MaxLength="256" TextChanged="RecoveryInputChanged" automation:AutomationProperties.Name="Recovery answer two"/>
+                  <ComboBox x:Name="Question3" Grid.Row="2" Grid.Column="0" Margin="0,3,8,3" DisplayMemberPath="Prompt" SelectionChanged="RecoveryQuestionChanged" automation:AutomationProperties.Name="Recovery question three"/>
+                  <TextBox x:Name="Answer3" Grid.Row="2" Grid.Column="1" Margin="0,3" MaxLength="256" TextChanged="RecoveryInputChanged" automation:AutomationProperties.Name="Recovery answer three"/>
+                </Grid>
+                <WrapPanel Margin="0,12,0,0">
+                  <Button x:Name="ContinueSetupButton" Content="Continue" Click="ContinueSetup_Click" Style="{StaticResource PrimaryButton}" IsEnabled="False"/>
+                </WrapPanel>
+              </StackPanel>
+            </GroupBox>
+            <TextBlock Text="Answers are stored as salted hashes in protected local storage and are never written to application logs." Foreground="#596579" TextWrapping="Wrap" Margin="0,12,0,0"/>
+          </StackPanel>
+        </ScrollViewer>
+
+          <ScrollViewer x:Name="AuthenticatorStepPage" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"><StackPanel Margin="15">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+              <TextBlock Text="&#xE83D;" FontFamily="Segoe MDL2 Assets" Foreground="#7B8794" FontSize="18" VerticalAlignment="Center" Margin="0,0,9,0"/>
+              <TextBlock Text="Step 2 of 2: Authenticator App Setup" FontSize="22" FontWeight="SemiBold"/>
+            </StackPanel>
+            <TextBlock x:Name="AuthenticatorStatusText" Text="Complete Recovery Configuration first." Foreground="#596579" TextWrapping="Wrap" Margin="0,0,0,14"/>
+            <GroupBox x:Name="AuthenticatorEnrollmentGroup" Header="Connect an authenticator" Padding="12">
+              <StackPanel>
+                <TextBlock x:Name="AuthenticatorInstructions" Text="Scan with Google Authenticator, Duo Mobile, Microsoft Authenticator, 2FAS, or another app that supports standard TOTP codes." TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <Grid x:Name="AuthenticatorSetupPanel" Visibility="Collapsed">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                  <Border x:Name="QrDetailsPanel" Grid.Column="0" Grid.Row="0" Grid.RowSpan="2" Background="White" BorderBrush="#CBD4E0" BorderThickness="1" Padding="8" Margin="0,0,16,0" Visibility="Collapsed">
+                    <Image x:Name="QrImage" Width="150" Height="150" Stretch="Uniform"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" Grid.Row="0" VerticalAlignment="Top">
+                    <TextBlock Text="Manual setup key" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                    <TextBox x:Name="ManualSecretBox" IsReadOnly="True" IsReadOnlyCaretVisible="True" MaxLength="64"/>
+                    <TextBlock Text="Keep this key private. It can generate your sign-in codes." Foreground="#596579" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                  </StackPanel>
+                  <Grid x:Name="EnrollmentCodePanel" Grid.Column="1" Grid.Row="1" Margin="0,9,0,0">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Enter the six digits shown by your authenticator:" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                    <Grid Grid.Row="1">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                      <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBox x:Name="Otp1" Width="38" MaxLength="1" Margin="0,0,5,0" HorizontalContentAlignment="Center" FontSize="18" TextChanged="OtpInputChanged" automation:AutomationProperties.Name="Authenticator digit one" PreviewTextInput="OtpDigit_PreviewTextInput" PreviewKeyDown="OtpDigit_PreviewKeyDown" DataObject.Pasting="Otp_Pasting"/>
+                        <TextBox x:Name="Otp2" Width="38" MaxLength="1" Margin="0,0,5,0" HorizontalContentAlignment="Center" FontSize="18" TextChanged="OtpInputChanged" automation:AutomationProperties.Name="Authenticator digit two" PreviewTextInput="OtpDigit_PreviewTextInput" PreviewKeyDown="OtpDigit_PreviewKeyDown" DataObject.Pasting="Otp_Pasting"/>
+                        <TextBox x:Name="Otp3" Width="38" MaxLength="1" Margin="0,0,5,0" HorizontalContentAlignment="Center" FontSize="18" TextChanged="OtpInputChanged" automation:AutomationProperties.Name="Authenticator digit three" PreviewTextInput="OtpDigit_PreviewTextInput" PreviewKeyDown="OtpDigit_PreviewKeyDown" DataObject.Pasting="Otp_Pasting"/>
+                        <TextBox x:Name="Otp4" Width="38" MaxLength="1" Margin="0,0,5,0" HorizontalContentAlignment="Center" FontSize="18" TextChanged="OtpInputChanged" automation:AutomationProperties.Name="Authenticator digit four" PreviewTextInput="OtpDigit_PreviewTextInput" PreviewKeyDown="OtpDigit_PreviewKeyDown" DataObject.Pasting="Otp_Pasting"/>
+                        <TextBox x:Name="Otp5" Width="38" MaxLength="1" Margin="0,0,5,0" HorizontalContentAlignment="Center" FontSize="18" TextChanged="OtpInputChanged" automation:AutomationProperties.Name="Authenticator digit five" PreviewTextInput="OtpDigit_PreviewTextInput" PreviewKeyDown="OtpDigit_PreviewKeyDown" DataObject.Pasting="Otp_Pasting"/>
+                        <TextBox x:Name="Otp6" Width="38" MaxLength="1" HorizontalContentAlignment="Center" FontSize="18" TextChanged="OtpInputChanged" automation:AutomationProperties.Name="Authenticator digit six" PreviewTextInput="OtpDigit_PreviewTextInput" PreviewKeyDown="OtpDigit_PreviewKeyDown" DataObject.Pasting="Otp_Pasting"/>
+                      </StackPanel>
+                      <Button x:Name="VerifyEnableButton" Grid.Column="1" Content="Verify and Activate" Click="VerifyEnable_Click" Style="{StaticResource PrimaryButton}" IsEnabled="False" Margin="10,0,0,0"/>
+                    </Grid>
+                  </Grid>
+                </Grid>
+                <WrapPanel Margin="0,10,0,0">
+                  <Button x:Name="BackToRecoveryButton" Content="Back" Click="BackToRecovery_Click" Style="{StaticResource SecondaryButton}"/>
+                  <Button x:Name="CancelAuthenticatorButton" Content="Cancel setup" Click="CancelSetup_Click" Style="{StaticResource SecondaryButton}" Visibility="Collapsed"/>
+                </WrapPanel>
+              </StackPanel>
+            </GroupBox>
+            <WrapPanel x:Name="CompletedTwoFactorPanel" Margin="0,10,0,0" Visibility="Collapsed">
+              <Button x:Name="Disable2FAButton" Content="Disable 2FA" Click="Disable2FA_Click" Style="{StaticResource SecondaryButton}" Visibility="Collapsed"/>
+            </WrapPanel>
+          </StackPanel></ScrollViewer>
+
+        </Grid>
+      </TabItem>
+
+      <TabItem x:Name="SecurityTab" Header="Security Settings">
+        <ScrollViewer x:Name="SecurityScrollViewer" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="15">
+            <Grid Margin="0,0,0,5">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Foreground="#7B8794" FontSize="18" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                <TextBlock Text="Security Settings" FontSize="22" FontWeight="SemiBold"/>
+              </StackPanel>
+              <StackPanel x:Name="SecurityBusyPanel" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0" Visibility="Collapsed">
+              <ProgressBar Width="48" Height="7" IsIndeterminate="True" VerticalAlignment="Center"/>
+              <TextBlock x:Name="SecurityBusyText" Foreground="#58677A" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0"/>
+              </StackPanel>
+            </Grid>
+            <TextBlock Text="These settings apply to the Windows account shown at the top of this window." Foreground="#596579" TextWrapping="Wrap" Margin="0,0,0,14"/>
+            <GroupBox Header="Console login protection" Padding="12" Margin="0,0,0,12">
+              <StackPanel>
+                <CheckBox x:Name="ConsoleCheckBox" Content="Require 2FA for console login and unlock" Margin="0,0,0,10" Checked="SettingsChanged" Unchecked="SettingsChanged"/>
+                <Button x:Name="SaveConsoleButton" Content="Save console setting" Click="SaveConsole_Click" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" IsEnabled="False"/>
+              </StackPanel>
+            </GroupBox>
+            <GroupBox Header="RDP failed-attempt limits" Padding="12" Margin="0,0,0,12">
+              <StackPanel>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                  <TextBlock Grid.Row="0" Grid.Column="0" Text="Failed OTP attempts allowed over RDP" VerticalAlignment="Center" Margin="0,5"/>
+                  <ComboBox x:Name="OtpLimitCombo" Grid.Row="0" Grid.Column="1" Margin="5" SelectionChanged="SettingsChanged"/>
+                  <TextBlock Grid.Row="1" Grid.Column="0" Text="Failed recovery attempts allowed over RDP" VerticalAlignment="Center" Margin="0,5"/>
+                  <ComboBox x:Name="RecoveryLimitCombo" Grid.Row="1" Grid.Column="1" Margin="5" SelectionChanged="SettingsChanged"/>
+                </Grid>
+                <TextBlock Text="Each limit is 3–10 attempts (default 5). Reaching a limit blocks that RDP check until 2FA is reset from console management. Console sign-ins are not counted or blocked by RDP limits." Foreground="#596579" TextWrapping="Wrap" Margin="0,8,0,12"/>
+                <Button x:Name="SaveSettingsButton" Content="Save attempt limits" Click="SaveSettings_Click" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" IsEnabled="False"/>
+              </StackPanel>
+            </GroupBox>
+            <GroupBox x:Name="RDPPortGroup" Header="RDP port" Padding="12" Margin="0,0,0,12" Visibility="Collapsed">
+              <StackPanel>
+                <TextBlock Text="Current Remote Desktop listener port" Margin="0,0,0,5"/>
+                <DockPanel LastChildFill="False">
+                  <TextBox x:Name="RDPPortBox" Width="150" MaxLength="5" VerticalContentAlignment="Center" TextChanged="RDPPort_TextChanged" PreviewTextInput="RDPPort_PreviewTextInput" DataObject.Pasting="RDPPort_Pasting"/>
+                  <Button x:Name="ApplyRDPPortButton" Content="Apply port" Click="ApplyRDPPort_Click" Style="{StaticResource PrimaryButton}" Margin="10,0,0,0" IsEnabled="False"/>
+                </DockPanel>
+                <TextBlock x:Name="RDPPortStatusText" Text="Changing this setting updates Windows and matching firewall rules, then restarts Remote Desktop Services. Active RDP sessions may disconnect." Foreground="#596579" TextWrapping="Wrap" Margin="0,8,0,0"/>
+              </StackPanel>
+            </GroupBox>
+            <GroupBox x:Name="RDPAllowedIPsGroup" Header="RDP allowed IPs" Padding="12" Margin="0,0,0,12" Visibility="Collapsed">
+              <StackPanel>
+                <TextBlock Text="Limit matching inbound RDP firewall rules to these IP addresses or subnets (CIDR, for example 192.0.2.0/24). Other addresses may be blocked." Foreground="#596579" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <DockPanel LastChildFill="False">
+                  <TextBox x:Name="AllowedIPBox" Width="220" MaxLength="49" VerticalContentAlignment="Center" IsEnabled="False" TextChanged="AllowedIP_TextChanged" ToolTip="Enter an IPv4 or IPv6 address, or a CIDR subnet such as 192.0.2.0/24."/>
+                  <Button x:Name="AddAllowedIPButton" Content="Add IP" Click="AddAllowedIP_Click" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" IsEnabled="False"/>
+                  <Button x:Name="AddCurrentIPButton" Content="Use current session IP" Click="AddCurrentIP_Click" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" IsEnabled="False"/>
+                </DockPanel>
+                <ListBox x:Name="AllowedIPsList" Height="92" Margin="0,9,0,0" SelectionMode="Single" IsEnabled="False"/>
+                <Button x:Name="RemoveAllowedIPButton" Content="Remove selected IP" Click="RemoveAllowedIP_Click" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0" IsEnabled="False"/>
+                <TextBlock x:Name="RDPAllowedIPStatusText" Foreground="#596579" TextWrapping="Wrap" Margin="0,8,0,0"/>
+              </StackPanel>
+            </GroupBox>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem x:Name="ChangePasswordTab" Header="Change Password">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <Grid Margin="15">
+            <StackPanel MaxWidth="560" HorizontalAlignment="Left" VerticalAlignment="Top">
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" Foreground="#7B8794" FontSize="18" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                <TextBlock Text="Change Password" FontSize="22" FontWeight="SemiBold"/>
+              </StackPanel>
+              <TextBlock x:Name="PasswordDescription" Foreground="#596579" Margin="0,0,0,12"/>
+              <TextBlock x:Name="ForcePasswordNotice" Text="Change your Windows password to unlock the other RDP-2FA tabs." Foreground="#9A6700" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed"/>
+              <GroupBox Header="Password" Padding="12">
+                <StackPanel>
+                  <StackPanel x:Name="PasswordBusyPanel" Orientation="Horizontal" Margin="0,0,0,10" Visibility="Collapsed">
+                    <ProgressBar Width="48" Height="7" IsIndeterminate="True" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="PasswordBusyText" Foreground="#58677A" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                  </StackPanel>
+                  <TextBlock Text="Current password" Margin="0,0,0,3"/>
+                  <Grid Margin="0,0,0,9">
+                    <PasswordBox x:Name="CurrentPasswordBox" MinHeight="38" Padding="9,7,42,7" PasswordChanged="SelfPasswordFieldsChanged"/>
+                    <TextBox x:Name="CurrentPasswordVisibleBox" MinHeight="38" Padding="9,7,42,7" VerticalContentAlignment="Center" Visibility="Collapsed" TextChanged="SelfPasswordFieldsChanged"/>
+                    <ToggleButton x:Name="CurrentPasswordEyeButton" Style="{StaticResource PasswordEyeButton}" ToolTip="Show or hide the current password." HorizontalAlignment="Right" VerticalAlignment="Center" Checked="CurrentPasswordVisibilityChanged" Unchecked="CurrentPasswordVisibilityChanged">
+                      <Grid Width="18" Height="14"><Path Width="18" Height="14" Stretch="Fill" Fill="#68778A" Data="M1,7 C4,2 8,0 12,0 C16,0 20,2 23,7 C20,12 16,14 12,14 C8,14 4,12 1,7 Z"/><Ellipse Width="5" Height="5" Fill="White"/><Ellipse Width="2" Height="2" Fill="#68778A"/><Path x:Name="CurrentPasswordEyeSlash" Width="18" Height="14" Stretch="Fill" Data="M2,13 L22,1" Stroke="#68778A" StrokeThickness="2"/></Grid>
+                    </ToggleButton>
+                  </Grid>
+                  <TextBlock Text="New password" Margin="0,0,0,3"/>
+                  <Grid Margin="0,0,0,6">
+                    <PasswordBox x:Name="NewPasswordBox" MinHeight="38" Padding="9,7,42,7" PasswordChanged="SelfPasswordFieldsChanged"/>
+                    <TextBox x:Name="NewPasswordVisibleBox" MinHeight="38" Padding="9,7,42,7" VerticalContentAlignment="Center" Visibility="Collapsed" TextChanged="SelfPasswordFieldsChanged"/>
+                    <ToggleButton x:Name="NewPasswordEyeButton" Style="{StaticResource PasswordEyeButton}" ToolTip="Show or hide the new password." HorizontalAlignment="Right" VerticalAlignment="Center" Checked="NewPasswordVisibilityChanged" Unchecked="NewPasswordVisibilityChanged">
+                      <Grid Width="18" Height="14"><Path Width="18" Height="14" Stretch="Fill" Fill="#68778A" Data="M1,7 C4,2 8,0 12,0 C16,0 20,2 23,7 C20,12 16,14 12,14 C8,14 4,12 1,7 Z"/><Ellipse Width="5" Height="5" Fill="White"/><Ellipse Width="2" Height="2" Fill="#68778A"/><Path x:Name="NewPasswordEyeSlash" Width="18" Height="14" Stretch="Fill" Data="M2,13 L22,1" Stroke="#68778A" StrokeThickness="2"/></Grid>
+                    </ToggleButton>
+                  </Grid>
+                  <Grid Margin="0,0,0,9">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Content="Generate password" Click="GenerateSelfPassword_Click" Style="{StaticResource PasswordActionButton}" Margin="0,0,6,0"/>
+                    <Button x:Name="CopySelfPasswordButton" Grid.Column="1" Content="Copy password" Click="CopySelfPassword_Click" Style="{StaticResource PasswordActionButton}" Margin="6,0,0,0" IsEnabled="False"/>
+                  </Grid>
+                  <TextBlock Text="Re-type new password" Margin="0,0,0,3"/>
+                  <Grid Margin="0,0,0,4">
+                    <PasswordBox x:Name="ConfirmPasswordBox" MinHeight="38" Padding="9,7,42,7" PasswordChanged="SelfPasswordFieldsChanged"/>
+                    <TextBox x:Name="ConfirmPasswordVisibleBox" MinHeight="38" Padding="9,7,42,7" VerticalContentAlignment="Center" Visibility="Collapsed" TextChanged="SelfPasswordFieldsChanged"/>
+                    <ToggleButton x:Name="ConfirmPasswordEyeButton" Style="{StaticResource PasswordEyeButton}" ToolTip="Show or hide the confirmation password." HorizontalAlignment="Right" VerticalAlignment="Center" Checked="ConfirmPasswordVisibilityChanged" Unchecked="ConfirmPasswordVisibilityChanged">
+                      <Grid Width="18" Height="14"><Path Width="18" Height="14" Stretch="Fill" Fill="#68778A" Data="M1,7 C4,2 8,0 12,0 C16,0 20,2 23,7 C20,12 16,14 12,14 C8,14 4,12 1,7 Z"/><Ellipse Width="5" Height="5" Fill="White"/><Ellipse Width="2" Height="2" Fill="#68778A"/><Path x:Name="ConfirmPasswordEyeSlash" Width="18" Height="14" Stretch="Fill" Data="M2,13 L22,1" Stroke="#68778A" StrokeThickness="2"/></Grid>
+                    </ToggleButton>
+                  </Grid>
+                  <Button x:Name="ChangePasswordButton" Content="Apply password change" Click="ChangePassword_Click" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Stretch" MinHeight="38" Margin="0,8,0,0" IsEnabled="False"/>
+                </StackPanel>
+              </GroupBox>
+            </StackPanel>
+          </Grid>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem x:Name="UsersTab" Header="Users" Visibility="Collapsed">
+        <Grid Margin="15">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <Grid Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel>
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE716;" FontFamily="Segoe MDL2 Assets" Foreground="#7B8794" FontSize="18" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                <TextBlock Text="Local Windows Users" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel x:Name="UsersBusyPanel" Orientation="Horizontal" Margin="0,5,0,0" Visibility="Collapsed">
+                <ProgressBar Width="48" Height="7" IsIndeterminate="True" VerticalAlignment="Center"/>
+                <TextBlock x:Name="UsersBusyText" Foreground="#58677A" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0"/>
+              </StackPanel>
+            </StackPanel>
+            <Button Grid.Column="1" Content="Refresh users" Click="RefreshUsers_Click" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"/>
+          </Grid>
+          <DataGrid x:Name="UsersGrid" Grid.Row="1" Grid.Column="0" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" SelectionMode="Single" SelectionChanged="UsersGrid_SelectionChanged" Margin="0,0,12,0">
+            <DataGrid.Columns><DataGridTextColumn Header="Username" Binding="{Binding Username}" Width="*"/><DataGridTextColumn Header="2FA" Binding="{Binding TwoFactorText}" Width="100"/></DataGrid.Columns>
+          </DataGrid>
+          <StackPanel Grid.Row="1" Grid.Column="1">
+            <GroupBox Header="Selected user" Padding="12" Margin="0,0,0,10">
+              <StackPanel>
+                <TextBlock x:Name="SelectedUserText" Text="Select a local user." FontWeight="SemiBold" Margin="0,0,0,9"/>
+                <TextBlock Text="New password" Margin="0,0,0,3"/>
+                <Grid Margin="0,0,0,6">
+                  <PasswordBox x:Name="TargetPasswordBox" MinHeight="38" Padding="9,7,42,7" IsEnabled="False" PasswordChanged="TargetNewPasswordChanged"/>
+                  <TextBox x:Name="TargetPasswordVisibleBox" MinHeight="38" Padding="9,7,42,7" VerticalContentAlignment="Center" Visibility="Collapsed" IsEnabled="False" TextChanged="TargetNewPasswordChanged"/>
+                  <ToggleButton x:Name="TargetPasswordEyeButton" Style="{StaticResource PasswordEyeButton}" HorizontalAlignment="Right" VerticalAlignment="Center" IsEnabled="False" Checked="TargetPasswordVisibilityChanged" Unchecked="TargetPasswordVisibilityChanged">
+                    <Grid Width="18" Height="14"><Path Width="18" Height="14" Stretch="Fill" Fill="#68778A" Data="M1,7 C4,2 8,0 12,0 C16,0 20,2 23,7 C20,12 16,14 12,14 C8,14 4,12 1,7 Z"/><Ellipse Width="5" Height="5" Fill="White"/><Ellipse Width="2" Height="2" Fill="#68778A"/><Path x:Name="TargetPasswordEyeSlash" Width="18" Height="14" Stretch="Fill" Data="M2,13 L22,1" Stroke="#68778A" StrokeThickness="2"/></Grid>
+                  </ToggleButton>
+                </Grid>
+                <Grid Margin="0,0,0,9">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <Button x:Name="GenerateTargetPasswordButton" Grid.Column="0" Content="Generate password" Click="GenerateTargetPassword_Click" Style="{StaticResource PasswordActionButton}" Margin="0,0,6,0" IsEnabled="False"/>
+                  <Button x:Name="CopyTargetPasswordButton" Grid.Column="1" Content="Copy password" Click="CopyTargetPassword_Click" Style="{StaticResource PasswordActionButton}" Margin="6,0,0,0" IsEnabled="False"/>
+                </Grid>
+                
+                <TextBlock Text="Re-type new password" Margin="0,0,0,3"/>
+                <Grid Margin="0,0,0,4">
+                  <PasswordBox x:Name="TargetPasswordConfirmBox" MinHeight="38" Padding="9,7,42,7" IsEnabled="False" PasswordChanged="TargetPasswordFieldsChanged"/>
+                  <TextBox x:Name="TargetPasswordConfirmVisibleBox" MinHeight="38" Padding="9,7,42,7" VerticalContentAlignment="Center" Visibility="Collapsed" IsEnabled="False" TextChanged="TargetPasswordFieldsChanged"/>
+                  <ToggleButton x:Name="TargetPasswordConfirmEyeButton" Style="{StaticResource PasswordEyeButton}" HorizontalAlignment="Right" VerticalAlignment="Center" IsEnabled="False" Checked="TargetConfirmPasswordVisibilityChanged" Unchecked="TargetConfirmPasswordVisibilityChanged">
+                    <Grid Width="18" Height="14"><Path Width="18" Height="14" Stretch="Fill" Fill="#68778A" Data="M1,7 C4,2 8,0 12,0 C16,0 20,2 23,7 C20,12 16,14 12,14 C8,14 4,12 1,7 Z"/><Ellipse Width="5" Height="5" Fill="White"/><Ellipse Width="2" Height="2" Fill="#68778A"/><Path x:Name="TargetPasswordConfirmEyeSlash" Width="18" Height="14" Stretch="Fill" Data="M2,13 L22,1" Stroke="#68778A" StrokeThickness="2"/></Grid>
+                  </ToggleButton>
+                </Grid>
+                <Button x:Name="ResetUserPasswordButton" Content="Reset user password" Click="ResetUserPassword_Click" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Stretch" IsEnabled="False" Margin="0,8,0,5" MinHeight="38"/>
+                <Button x:Name="RequireUser2FAButton" Content="Require 2FA enrollment" Click="RequireUser2FA_Click" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Stretch" IsEnabled="False" Margin="0,0,0,5" MinHeight="36"/>
+                <Button x:Name="DisableUser2FAButton" Content="Disable user 2FA" Click="DisableUser2FA_Click" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Stretch" IsEnabled="False" MinHeight="36"/>
+              </StackPanel>
+            </GroupBox>
+            <TextBlock Text="Windows account enable/disable is managed by Windows. Requiring 2FA shows a reminder at sign-in while allowing password sign-in until enrollment is complete." Foreground="#596579" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Grid>
+      </TabItem>
+
+      <TabItem x:Name="AboutTab" Header="About">
+        <StackPanel Margin="15">
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+            <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" Foreground="#7B8794" FontSize="18" VerticalAlignment="Center" Margin="0,0,9,0"/>
+            <TextBlock Text="About RDP-2FA" FontSize="22" FontWeight="SemiBold"/>
+          </StackPanel>
+          <GroupBox Header="Application information" Padding="12">
+            <StackPanel>
+              <TextBlock Text="RDP-2FA protects Windows sign-in with time-based one-time passwords." TextWrapping="Wrap"/>
+              <TextBlock Margin="0,8,0,0">Developed and secured by <Hyperlink NavigateUri="https://operavps.com" RequestNavigate="Website_RequestNavigate">OperaVPS Ltd</Hyperlink> Team.</TextBlock>
+              <TextBlock Text="Uses TOTP, protected local enrollment storage, salted recovery-answer hashes, replay prevention, and failed-attempt lockouts." Foreground="#596579" TextWrapping="Wrap" Margin="0,5,0,0"/>
+              <TextBlock TextWrapping="Wrap" Margin="0,8,0,0">RDP-2FA is open source. Review the code, inspect the security implementation, and contribute on <Hyperlink NavigateUri="https://github.com/operavps/RDP-2FA" RequestNavigate="Website_RequestNavigate">GitHub</Hyperlink>.</TextBlock>
+            </StackPanel>
+          </GroupBox>
+        </StackPanel>
+      </TabItem>
+
+      <TabItem x:Name="LogsTab" Header="Logs">
+        <DockPanel Margin="15">
+          <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                  <Path Width="16" Height="19" Margin="0,0,9,0" Stretch="Fill" Stroke="#7B8794" StrokeThickness="1.5" Data="M2,1 L11,1 L16,6 L16,18 L2,18 Z M11,1 L11,6 L16,6 M5,10 L13,10 M5,13 L13,13 M5,16 L11,16"/>
+              <TextBlock Text="Audit Logs" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel x:Name="LogsBusyPanel" Orientation="Horizontal" Margin="0,5,0,0" Visibility="Collapsed">
+                  <ProgressBar Width="48" Height="7" IsIndeterminate="True" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="LogsBusyText" Foreground="#58677A" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                </StackPanel>
+              </StackPanel>
+              <Button Grid.Column="1" Content="Refresh" Click="RefreshLogs_Click" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"/>
+            </Grid>
+            <TextBlock Text="Logs are retained for the most recent 90 days." Foreground="#596579" Margin="0,4,0,0"/>
+          </StackPanel>
+          <TabControl x:Name="LogSections" Background="White">
+            <TabItem Header="Login Logs">
+              <DataGrid x:Name="LoginLogsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal" SelectionMode="Single">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Date/Time (UTC)" Binding="{Binding DisplayTime}" Width="155"/>
+                  <DataGridTextColumn Header="Username" Binding="{Binding DisplayUsername}" Width="*"/>
+                  <DataGridTextColumn Header="Source IP" Binding="{Binding IP}" Width="120"/>
+                  <DataGridTextColumn Header="Method" Binding="{Binding DisplayPath}" Width="90"/>
+                  <DataGridTextColumn Header="Outcome" Binding="{Binding LoginOutcome}" Width="130"/>
+                  <DataGridTextColumn Header="Activity" Binding="{Binding Action}" Width="180"/>
+                </DataGrid.Columns>
+              </DataGrid>
+            </TabItem>
+            <TabItem Header="Activity Logs">
+              <DataGrid x:Name="ActivityLogsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal" SelectionMode="Single">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Date/Time (UTC)" Binding="{Binding DisplayTime}" Width="155"/>
+                  <DataGridTextColumn Header="Username" Binding="{Binding DisplayUsername}" Width="*"/>
+                  <DataGridTextColumn Header="Outcome" Binding="{Binding Outcome}" Width="100"/>
+                  <DataGridTextColumn Header="Activity" Binding="{Binding Action}" Width="250"/>
+                </DataGrid.Columns>
+              </DataGrid>
+            </TabItem>
+          </TabControl>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+
+    <Grid Grid.Row="2" Margin="2,9,2,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock x:Name="MessageText" Grid.Column="0" TextWrapping="Wrap" Foreground="{StaticResource ErrorBrush}" MinHeight="24" VerticalAlignment="Center"/>
+      <Button x:Name="StartServiceButton" Grid.Column="1" Content="Start service" Click="StartService_Click" Style="{StaticResource SecondaryButton}" Visibility="Collapsed" Margin="10,0,0,0" ToolTip="Start the RDP-2FA background service and reload account settings."/>
+    </Grid>
+  </Grid>
+</Window>
